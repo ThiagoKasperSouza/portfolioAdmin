@@ -128,11 +128,11 @@ export async function installMockApi(page: Page): Promise<MockApi> {
           admin: { id: 'admin-1', email: TEST_EMAIL },
         })
       }
-      return respond(route, 401, { message: 'Credenciais inválidas' })
+      return respond(route, 401, { error: { code: 'UNAUTHORIZED', message: 'Credenciais inválidas' } })
     }
 
     if (path.startsWith('/api/admin/') && !isAuthorized(route)) {
-      return respond(route, 401, { message: 'Não autenticado' })
+      return respond(route, 401, { error: { code: 'UNAUTHORIZED', message: 'Não autenticado' } })
     }
 
     if (path === '/api/about' && method === 'GET') return respond(route, 200, about)
@@ -171,7 +171,7 @@ export async function installMockApi(page: Page): Promise<MockApi> {
       const id = categoryMatch[1]
       if (method === 'PUT') {
         const current = categories.find((category) => category.id === id)
-        if (!current) return respond(route, 404, { message: 'Categoria não encontrada' })
+        if (!current) return respond(route, 404, { error: { code: 'NOT_FOUND', message: 'Categoria não encontrada' } })
         const updated: Category = {
           ...current,
           ...(body as Partial<Category>),
@@ -185,7 +185,7 @@ export async function installMockApi(page: Page): Promise<MockApi> {
       }
       if (method === 'DELETE') {
         if (projects.some((project) => project.categoryId === id)) {
-          return respond(route, 409, { message: 'Categoria em uso por projetos' })
+          return respond(route, 409, { error: { code: 'CONFLICT', message: 'Categoria em uso por projetos' } })
         }
         categories = categories.filter((category) => category.id !== id)
         return noContent(route)
@@ -232,7 +232,7 @@ export async function installMockApi(page: Page): Promise<MockApi> {
       const id = projectMatch[1]
       if (method === 'PUT') {
         const current = projects.find((project) => project.id === id)
-        if (!current) return respond(route, 404, { message: 'Projeto não encontrado' })
+        if (!current) return respond(route, 404, { error: { code: 'NOT_FOUND', message: 'Projeto não encontrado' } })
         const updated = { ...current, ...(body as Partial<Project>) }
         projects = projects.map((project) => (project.id === id ? updated : project))
         return respond(route, 200, updated)
@@ -252,7 +252,7 @@ export async function installMockApi(page: Page): Promise<MockApi> {
       return respond(route, 200, projects.find((project) => project.id === id))
     }
 
-    return respond(route, 404, { message: `Rota não mockada: ${method} ${path}` })
+    return respond(route, 404, { error: { code: 'NOT_FOUND', message: `Rota não mockada: ${method} ${path}` } })
   })
 
   return {

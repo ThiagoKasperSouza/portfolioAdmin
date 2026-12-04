@@ -52,6 +52,68 @@ export class ApiError extends Error {
   }
 }
 
+interface TransportResult {
+  status: number
+  ok: boolean
+  body: unknown
+}
+
+function messageFromErrorBody(body: unknown, status: number): string {
+  const parsed = body as
+    | { message?: string; error?: string | { code?: string; message?: string } }
+    | null
+  const fromError =
+    parsed && (typeof parsed.error === 'string' ? parsed.error : parsed.error?.message ?? parsed.message)
+  return fromError ?? `Erro ${status} ao comunicar com a API.`
+}
+
+async function filePayload(form: FormData) {
+  const file = form.get('file')
+  if (!(file instanceof File)) return undefined
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  let binary = ''
+  for (let index = 0; index < bytes.length; index += 8192) {
+    binary += String.fromCharCode(...bytes.subarray(index, index + 8192))
+  }
+  return { name: file.name, mimeType: file.type, data: btoa(binary) }
+}
+
+async function transport(
+  path: string,
+  init: RequestInit,
+  headers: Headers,
+): Promise<TransportResult> {
+  // No Electron, o renderer não faz fetch cross-origin: o main process chama a API.
+  if (window.electronApi) {
+    const file = init.body instanceof FormData ? await filePayload(init.body) : undefined
+    return window.electronApi.request({
+      baseUrl: API_URL,
+      path,
+      method: init.method ?? 'GET',
+      headers: Object.fromEntries(headers.entries()),
+      body: file ? undefined : (init.body as string | undefined),
+      file,
+    })
+  }
+
+  try {
+    const response = await fetch(`${API_URL}${path}`, { ...init, headers })
+    if (response.status === 204) return { status: response.status, ok: response.ok, body: null }
+    const text = await response.text()
+    let body: unknown = null
+    if (text) {
+      try {
+        body = JSON.parse(text)
+      } catch {
+        body = text
+      }
+    }
+    return { status: response.status, ok: response.ok, body }
+  } catch {
+    throw new ApiError('Não foi possível conectar à API. Tente novamente.', 0)
+  }
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = tokenStore.get()
   const headers = new Headers(init.headers)
@@ -62,34 +124,23 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     headers.set('Authorization', `Bearer ${token}`)
   }
 
-  let response: Response
-  try {
-    response = await fetch(`${API_URL}${path}`, { ...init, headers })
-  } catch {
+  const { status, ok, body } = await transport(path, init, headers)
+
+  if (status === 0) {
     throw new ApiError('Não foi possível conectar à API. Tente novamente.', 0)
   }
-
-  if (response.status === 401) {
+  if (status === 401) {
     tokenStore.clear()
     userStore.clear()
     window.dispatchEvent(new Event(UNAUTHORIZED_EVENT))
   }
-
-  if (!response.ok) {
-    let message = `Erro ${response.status} ao comunicar com a API.`
-    try {
-      const body = (await response.json()) as { message?: string; error?: string }
-      if (body.message || body.error) message = body.message ?? body.error ?? message
-    } catch {
-      /* resposta sem corpo JSON */
-    }
-    throw new ApiError(message, response.status)
+  if (!ok) {
+    throw new ApiError(messageFromErrorBody(body, status), status)
   }
-
-  if (response.status === 204) {
+  if (status === 204) {
     return undefined as T
   }
-  return (await response.json()) as T
+  return body as T
 }
 
 function jsonRequest<T>(path: string, method: string, body?: unknown): Promise<T> {
