@@ -25,4 +25,10 @@ export default tseslint.config(
       ],
     },
   },
+  // O wrapper Electron é CommonJS (.cjs) e roda em Node, não no navegador.
+  {
+    files: ['**/*.cjs'],
+    languageOptions: { globals: globals.node },
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
 )
