@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Button } from '@/components/atoms/Button'
 import { ErrorState, LoadingState } from '@/components/molecules/ResourceState'
 import { PageHeader } from '@/components/templates/PageHeader'
 import { ProjectList } from '@/components/organisms/ProjectList'
@@ -66,11 +65,6 @@ export function ProjetosPage() {
             await refresh()
           }}
         />
-      )}
-      {!loading && !error && projects.length === 0 && (
-        <Button variant="secondary" onClick={() => void load()}>
-          Recarregar lista
-        </Button>
       )}
     </div>
   )
