@@ -35,7 +35,7 @@ function slugify(value: string): string {
 
 export async function installMockApi(page: Page): Promise<MockApi> {
   const requests: RecordedRequest[] = []
-  let sequence = 1
+  let sequence = 3
 
   let categories: Category[] = [
     { id: 'cat-web', name: 'Web', slug: 'web', order: 0, active: true },

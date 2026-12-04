@@ -7,13 +7,13 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('carrega o conteúdo da API e salva alterações', async ({ page, api }) => {
-  const description = page.getByLabel('Descrição', { exact: true })
+  const description = page.getByRole('textbox', { name: 'Descrição', exact: true })
   await expect(description).toHaveValue('Descrição inicial do portfólio.')
-  await expect(page.getByLabel('Skills 1')).toHaveValue('React')
+  await expect(page.getByRole('textbox', { name: 'Skills 1', exact: true })).toHaveValue('React')
 
   await description.fill('Nova descrição do portfólio.')
   await page.getByRole('button', { name: '+ Adicionar skill' }).click()
-  await page.getByLabel('Skills 3').fill('TypeScript')
+  await page.getByRole('textbox', { name: 'Skills 3', exact: true }).fill('TypeScript')
   await page.getByRole('button', { name: 'Salvar alterações' }).click()
 
   await expect(page.getByRole('status')).toContainText('Informações salvas com sucesso.')

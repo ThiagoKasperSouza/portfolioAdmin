@@ -35,12 +35,12 @@ test('cria projeto com artefato enviado por upload', async ({ page, api }) => {
   await page.getByRole('link', { name: /Novo projeto/ }).click()
   await expect(page).toHaveURL(/\/projetos\/novo$/)
 
-  await page.getByLabel('Nome', { exact: true }).fill('Projeto Novo')
-  await page.getByLabel('Categoria', { exact: true }).selectOption({ label: 'Web' })
-  await page.getByLabel('Tag', { exact: true }).fill('Produto digital')
-  await page.getByLabel('Ano', { exact: true }).fill('2026')
-  await page.getByLabel('Função', { exact: true }).fill('Fullstack')
-  await page.getByLabel('Descrição', { exact: true }).fill('Projeto criado pelo teste e2e.')
+  await page.getByRole('textbox', { name: 'Nome', exact: true }).fill('Projeto Novo')
+  await page.getByRole('combobox', { name: 'Categoria', exact: true }).selectOption({ label: 'Web' })
+  await page.getByRole('textbox', { name: 'Tag', exact: true }).fill('Produto digital')
+  await page.getByRole('textbox', { name: 'Ano', exact: true }).fill('2026')
+  await page.getByRole('textbox', { name: 'Função', exact: true }).fill('Fullstack')
+  await page.getByRole('textbox', { name: 'Descrição', exact: true }).fill('Projeto criado pelo teste e2e.')
 
   await page.getByLabel('Enviar arquivo como artefato').setInputFiles({
     name: 'arquivo.pdf',
@@ -71,7 +71,7 @@ test('edita e exclui um projeto', async ({ page, api }) => {
   await page.getByRole('row', { name: /Projeto Um/ }).getByRole('link', { name: 'Editar' }).click()
   await expect(page).toHaveURL(/\/projetos\/proj-1$/)
 
-  await page.getByLabel('Nome', { exact: true }).fill('Projeto Um Editado')
+  await page.getByRole('textbox', { name: 'Nome', exact: true }).fill('Projeto Um Editado')
   await page.getByRole('button', { name: 'Salvar alterações' }).click()
   await expect(page).toHaveURL(/\/projetos$/)
   await expect(page.getByRole('row', { name: /Projeto Um Editado/ })).toBeVisible()
