@@ -482,18 +482,16 @@ a:hover {
 .list-field__row,
 .pair-field {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
   gap: 10px;
   align-items: start;
 }
 
-.list-field__row:has(> .field-input:only-child),
-.list-field__row > .field-input:first-child:last-of-type {
+.list-field__row {
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
-.list-field__row {
-  grid-template-columns: minmax(0, 1fr) auto;
+.pair-field {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
 }
 
 .list-field__actions {
